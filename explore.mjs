@@ -40,7 +40,8 @@ export function suggestions(answer){
 export function promptFor(state,cards,cues){
  const {topic,phrase,fixed}=state;
  return ['Phantom Logiq でこの問いを探索してください。','問い：'+topic,
-   phrase?'残す発見：'+phrase:fixed.length?'残す視点：'+cards[0].name:'',
+   phrase?'残す発見：'+phrase:'',fixed.length?'残す視点：'+cards[0].name:'',
+   phrase?'残す発見は引用素材として扱う。その言葉を案の仕組みに移し、誰のどんな行動が変わるか、一場面で見せてください。':'',
    ...cards.map((c,i)=>(i+1)+'．'+c.name+'　'+cues[c.id]),
    '最初に今回出会った三つの視点を名前で示してください。異質な視点がぶつかるところから、見方が変わる発見と、それを体験できる具体案を返してください。残したものを起点に、前と違う可能性を探してください。無理に全てを使う必要はありません。',
    '回答から、次に持ち越す短い言葉を2〜3個選ぶ。心に残る一言、別の場でも使える仕掛け、まだ解けない問いから、意味の異なるものを選ぶ。最後は【次の種】の行と、1. から始まる番号付きの候補だけを各40字以内で一行ずつ書く。'].filter(Boolean).join('\n');
