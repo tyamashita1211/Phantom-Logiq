@@ -19,7 +19,7 @@ export function route({state,selection},rng){
   return {action:'try',...chosen,
     cues:Object.fromEntries(chosen.cards.map(({id})=>[id,cues[id]])),
     instruction:state==='stuck'
-      ?'残った弱点に効く工夫だけを試す。元の利点や制約を損なうなら元案を残す。'
+      ?'通常の推敲を済ませた元案を保存し、残った弱点に効く別案を一つ作る。利点と制約を守り、改善が明確なときだけ差し替える。'
       :'異なる要求を一つの仕掛けで両立する別案を試す。視点の採用は自由。'};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
