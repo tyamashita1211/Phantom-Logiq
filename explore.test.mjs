@@ -2,6 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {explore} from './explore.mjs';
 import {route} from './route.mjs';
+test('selection order does not assign analysis roles',()=>{
+ for(const keep of [undefined,'01']){
+  const out=explore(keep?{topic:'問い',keep}:{topic:'問い'},()=>0);
+  for(const text of [out.instruction,out.prompt]){
+   assert.match(text,/同じ重みで独立/);
+   assert.match(text,/一つの回答/);
+  }
+  assert.equal(out.receipt.fixed.length,keep?1:0);
+ }
+});
 const first=()=>0,topic='ひとりで遊ぶ魅力は？';
 const previous=route({state:'explore',selection:{fixed:['73','76','11'],context:'proposal'}}).receipt;
 test('retain each perspective and draw two new ones',()=>{
