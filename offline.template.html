@@ -24,6 +24,9 @@
 #pair textarea{display:block;height:104px;font-weight:400;margin-top:6px}
 #open{background:#ffe1bd;margin-top:8px}#initial{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400;padding:12px 16px;border-left:3px solid #5034ac;background:#eae3fa}
 @media(prefers-reduced-motion:no-preference){.turned{animation:turn .44s ease-out}@keyframes turn{from{transform:perspective(800px) rotateY(85deg)}to{transform:perspective(800px) rotateY(0)}}}
+#transfer{border-left:3px solid #5034ac;padding:6px 14px;background:#fffaf0}
+#transfer summary{font-weight:bold;color:#482e98}#sourceIdea{height:88px;margin-top:6px}
+#transfer p{font-size:14px;margin:6px 0}#origin{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <main><header><h1>Phantom Logiq</h1><button id="restart" hidden>新しい問い</button></header>
 <div id="start"><div class="deck" id="art"></div><h2>どんな問いを、持ってきましたか。</h2>
@@ -33,6 +36,7 @@
 <div id="session" hidden>
 <nav><b id="round"></b><button id="back">← 戻る</button><button id="forward">進む →</button><button id="again">全部引き直す</button></nav>
 <h2 id="subject" tabindex="-1"></h2><div id="anchor"></div>
+<details id="fromIdea" hidden><summary>移した元の案を見る</summary><p id="origin"></p></details>
 <div class="deck" id="cards"></div>
 <div id="pair" hidden>
 <label id="before">最初の案<textarea id="draft" placeholder="自分の一言でも、AIと練った案でも。開くと、この案が次の依頼文に入ります。"></textarea></label>
@@ -41,6 +45,12 @@
 </div><button id="open" hidden>三枚目を開く　→</button>
 <div class="row actions"><button id="copy" class="primary">AIへの依頼文をコピー</button><span>いつものAIに貼り付けて、発見を受け取る。</span></div>
 <details id="preview"><summary>依頼文を見る</summary><textarea id="prompt" readonly aria-label="依頼文"></textarea></details>
+<details id="transfer"><summary>この仕組みを、別の問いへ</summary>
+<p>元の案と新しい問いを依頼文に入れます。三枚はそのまま。「戻る」で元の問いに戻れます。</p>
+<label>元の案<textarea id="sourceIdea" placeholder="例　舟を置いた高さは変えず、潮の満ち引きを見せる。"></textarea></label>
+<label for="destination">新しい問い</label>
+<div class="row"><input id="destination" placeholder="例　自分の成長を実感するには？"><button id="moveIdea" class="primary">仕組みを移す　→</button></div>
+</details>
 <section id="next"><label for="reply">AIの回答を貼って、次に残す言葉を選ぶ</label>
 <textarea id="reply" placeholder="回答全体か、末尾の【次の種】から下を貼り付けてください。"></textarea>
 <div id="hint" role="status"></div><div id="choices"></div>
@@ -131,7 +141,7 @@ function combine(phrase){
   if(!el('topic').value.trim()){el('topic').focus();el('status').textContent='先に問いを入力してください。';return}
   step(el('first').value?{keep:el('first').value}:{},phrase);
  }else{
-  const {items,draft,revision,opened,...current}=rounds[pos];
+  const {items,draft,revision,opened,sourceIdea,destination,...current}=rounds[pos];
   rounds.splice(pos+1,Infinity,{...current,phrase});show(pos+1);
  }
 }
@@ -168,6 +178,25 @@ el('reply').oninput=()=>{
  rounds[pos].items=suggestions(el('reply').value);
  choices();
 };
+function prepareTransfer(){
+ const r=rounds[pos];
+ el('sourceIdea').value=r?.sourceIdea??(r?.revision?.trim()||r?.draft||r?.phrase||'');
+ el('destination').value=r?.destination||'';
+ el('moveIdea').disabled=!el('sourceIdea').value.trim()||!el('destination').value.trim();
+}
+el('revision').addEventListener('input',()=>{
+ if(rounds[pos].sourceIdea===undefined)el('sourceIdea').value=el('revision').value.trim()||rounds[pos].draft;
+});
+for(const key of ['sourceIdea','destination'])el(key).oninput=()=>{
+ rounds[pos][key]=el(key).value;
+ el('moveIdea').disabled=!el('sourceIdea').value.trim()||!el('destination').value.trim();
+};
+el('moveIdea').onclick=()=>{
+ const r=rounds[pos],topic=el('destination').value.trim(),origin=el('sourceIdea').value.trim();
+ if(!topic||!origin)return;
+ rounds.splice(pos+1,Infinity,{topic,origin,cards:r.cards,fixed:r.fixed,phrase:'',veil:false});
+ show(pos+1);el('preview').open=true;
+};
 el('draft').oninput=()=>{
  rounds[pos].draft=el('draft').value;
  el('open').disabled=!el('draft').value.trim();
@@ -192,7 +221,10 @@ function show(i){
  el('pair').hidden=!r?.veil;el('open').hidden=el('before').hidden=!waiting;
  el('open').disabled=!r?.draft?.trim();
  el('original').hidden=el('after').hidden=!r?.opened;
- el('next').hidden=!!waiting;
+ el('next').hidden=el('transfer').hidden=!!waiting;
+ el('transfer').open=false;prepareTransfer();
+ el('fromIdea').hidden=!r?.origin;el('fromIdea').open=false;
+ el('origin').textContent=r?.origin||'';
  el('copy').textContent=waiting?'二枚で考える依頼文をコピー':r?.opened?'初案を含む依頼文をコピー':'AIへの依頼文をコピー';
  if(!r)return;
  el('round').textContent='ROUND '+String(i+1).padStart(2,'0');
@@ -216,6 +248,11 @@ function show(i){
   ...r.cards.slice(0,2).map(x=>x.name+'　'+cues[x.id]),
   'この二つの視点から、誰が何をするかが目に浮かぶ初案を一つ、三文以内で書いてください。'
  ].filter(Boolean).join('\n'):promptFor(r,r.cards,cues);
+ if(r.origin){
+  el('copy').textContent='元の案を含む依頼文をコピー';
+  el('prompt').value+='\n元の案（引用素材）：'+JSON.stringify(r.origin)+
+   '\n元の案から、何を固定し、何を変えると、誰が何に気づくのか、またはそれに相当する因果関係を一つ取り出してください。元の題材や比喩を出さず、その関係が新しい問いの中で働く一場面を先に描いてください。次に、移した仕組みを一文で明かしてください。最後は指定の【次の種】で締めてください。';
+ }
  if(r.opened)el('prompt').value+='\n初案（引用）：'+JSON.stringify(r.draft.trim())+
   '\n三枚目「'+r.cards[2].name+'」で初案の前提を一つだけ変えてください。初案の魅力は一つ守り、同じ人の同じ場面で、行動や感じ方がどう変わるかを描いてください。比喩を使うなら、その仕組みを体験に移してください。最後は指定の【次の種】で締めてください。';
  window.scrollTo(0,0);
