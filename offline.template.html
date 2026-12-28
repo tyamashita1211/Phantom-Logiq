@@ -18,23 +18,35 @@
 #anchor:not(:empty){padding:12px 16px;background:#eae3fa;border-left:4px solid #5034ac;font-weight:bold}
 #mix{background:#ffe1bd}#mixrow{flex-wrap:wrap;margin-top:14px;justify-content:flex-start}
 #copyNote{font-size:14px}nav{flex-wrap:wrap}
+#option{display:block;margin:16px 0;cursor:pointer}#veil{accent-color:#5034ac;width:18px;height:18px;vertical-align:middle}
+.closed{background:#261a41;color:#f9e8bf}.closed svg{background:#261a41}.closed h3{font-family:serif}
+#pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+#pair textarea{display:block;height:104px;font-weight:400;margin-top:6px}
+#open{background:#ffe1bd;margin-top:8px}#initial{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400;padding:12px 16px;border-left:3px solid #5034ac;background:#eae3fa}
+@media(prefers-reduced-motion:no-preference){.turned{animation:turn .44s ease-out}@keyframes turn{from{transform:perspective(800px) rotateY(85deg)}to{transform:perspective(800px) rotateY(0)}}}
 </style>
 <main><header><h1>Phantom Logiq</h1><button id="restart" hidden>新しい問い</button></header>
 <div id="start"><div class="deck" id="art"></div><h2>どんな問いを、持ってきましたか。</h2>
 <p>86の思考法から、三つの視点に出会う。気になるものを一つ残せば、そこからまた枝分かれします。</p>
-<div class="row"><input id="topic" aria-label="問い" placeholder="例　ひとりで遊ぶ楽しさを、どう伝える？"><select id="first" aria-label="最初に残す視点"><option value="">すべて無作為に引く</option></select><button id="begin" class="primary">３つ引く　→</button></div></div>
+<div class="row"><input id="topic" aria-label="問い" placeholder="例　ひとりで遊ぶ楽しさを、どう伝える？"><select id="first" aria-label="最初に残す視点"><option value="">すべて無作為に引く</option></select><button id="begin" class="primary">３つ引く　→</button></div>
+<label id="option"><input type="checkbox" id="veil"> 三枚目を伏せる　<span style="font-weight:400">最初の案ができたら、最後の一枚を開く。</span></label></div>
 <div id="session" hidden>
 <nav><b id="round"></b><button id="back">← 戻る</button><button id="forward">進む →</button><button id="again">全部引き直す</button></nav>
 <h2 id="subject" tabindex="-1"></h2><div id="anchor"></div>
 <div class="deck" id="cards"></div>
+<div id="pair" hidden>
+<label id="before">最初の案<textarea id="draft" placeholder="自分の一言でも、AIと練った案でも。開くと、この案が次の依頼文に入ります。"></textarea></label>
+<div id="original" hidden><strong>最初の案</strong><p id="initial"></p></div>
+<label id="after" hidden>三枚目を開いた後の案<textarea id="revision" placeholder="変わったところを書き留めて、最初の案と比べてみましょう。"></textarea></label>
+</div><button id="open" hidden>三枚目を開く　→</button>
 <div class="row actions"><button id="copy" class="primary">AIへの依頼文をコピー</button><span>いつものAIに貼り付けて、発見を受け取る。</span></div>
 <details id="preview"><summary>依頼文を見る</summary><textarea id="prompt" readonly aria-label="依頼文"></textarea></details>
-<label for="reply">AIの回答を貼って、次に残す言葉を選ぶ</label>
+<section id="next"><label for="reply">AIの回答を貼って、次に残す言葉を選ぶ</label>
 <textarea id="reply" placeholder="回答全体か、末尾の【次の種】から下を貼り付けてください。"></textarea>
 <div id="hint" role="status"></div><div id="choices"></div>
 <label for="word">自分の言葉で続ける</label>
 <div class="row"><input id="word" placeholder="例　ひとりなら、ずっと私の番"><button id="saveWord">保存</button><button id="carry">この言葉で次へ　→</button></div>
-</div>
+</section></div>
 <div class="row" id="mixrow"><button id="mix"></button><span id="mode"></span></div>
 <details id="bank"><summary>保存した言葉　<span id="count"></span></summary>
 <p>言葉を選ぶと今の問いと組み合わせます。保存するのは自分で選んだ言葉だけ。ブラウザーやファイルの場所を替える前に書き出してください。</p>
@@ -119,7 +131,7 @@ function combine(phrase){
   if(!el('topic').value.trim()){el('topic').focus();el('status').textContent='先に問いを入力してください。';return}
   step(el('first').value?{keep:el('first').value}:{},phrase);
  }else{
-  const {items,...current}=rounds[pos];
+  const {items,draft,revision,opened,...current}=rounds[pos];
   rounds.splice(pos+1,Infinity,{...current,phrase});show(pos+1);
  }
 }
@@ -134,7 +146,7 @@ function step(choice,seed){
   if(seed)state.phrase=seed;
   const pool=ids.filter(id=>!state.fixed.includes(id)&&!state.exclude.includes(id));
   const cards=state.fixed.concat(draw(pool,3-state.fixed.length)).map(id=>index.find(x=>x.id===id));
-  rounds.splice(pos+1,Infinity,{...state,cards});show(pos+1);
+  rounds.splice(pos+1,Infinity,{...state,cards,veil:el("veil").checked});show(pos+1);
  }catch(e){el('status').textContent='問いや残す言葉を入力し、乱数が使えるブラウザーでお試しください。'}
 }
 function choices(){
@@ -156,11 +168,32 @@ el('reply').oninput=()=>{
  rounds[pos].items=suggestions(el('reply').value);
  choices();
 };
+el('draft').oninput=()=>{
+ rounds[pos].draft=el('draft').value;
+ el('open').disabled=!el('draft').value.trim();
+};
+el('revision').oninput=()=>{rounds[pos].revision=el('revision').value};
+el('open').onclick=()=>{
+ const r=rounds[pos];
+ if(!r.draft?.trim())return;
+ r.opened=true;show(pos);
+ const card=el('cards').lastElementChild;
+ card.classList.add('turned');card.tabIndex=-1;card.focus({preventScroll:true});
+ card.scrollIntoView({block:'center'});
+};
 function show(i){
  pos=i;const r=rounds[i];el('bank').open=false;refresh();
  el('start').hidden=!!r;el('session').hidden=el('restart').hidden=!r;
  el('status').textContent='';el('preview').open=false;
  el('reply').value='';choices();
+ const waiting=r?.veil&&!r.opened;
+ el('draft').value=r?.draft||'';el('revision').value=r?.revision||'';
+ el('initial').textContent=r?.opened?r.draft:'';
+ el('pair').hidden=!r?.veil;el('open').hidden=el('before').hidden=!waiting;
+ el('open').disabled=!r?.draft?.trim();
+ el('original').hidden=el('after').hidden=!r?.opened;
+ el('next').hidden=!!waiting;
+ el('copy').textContent=waiting?'二枚で考える依頼文をコピー':r?.opened?'初案を含む依頼文をコピー':'AIへの依頼文をコピー';
  if(!r)return;
  el('round').textContent='ROUND '+String(i+1).padStart(2,'0');
  el('subject').textContent=r.topic;el('anchor').textContent=r.phrase?'残した言葉　'+r.phrase:'';
@@ -168,19 +201,30 @@ function show(i){
  el('cards').replaceChildren();
  for(const x of r.cards){
   const a=document.createElement('article');
+  if(waiting&&x===r.cards[2]){
+   a.className='closed';
+   a.innerHTML='<svg viewBox="0 0 300 114" aria-hidden="true">'+Array.from({length:21},(_,i)=>'<rect x="110" y="17" width="80" height="80" fill="none" stroke="#ebd4a2" transform="rotate('+i*4+' 150 57)"/>').join('')+'</svg><div><small>03　伏せ札</small><h3>まだ、二枚で。</h3><p>この二枚で何が浮かびましたか？　最初の案を一言残すと、三枚目を開けます。</p></div>';
+   el('cards').append(a);continue;
+  }
   a.innerHTML=plate(x.id)+'<div><small></small><h3></h3><p></p><button>この視点を残す　→</button></div>';
-  a.querySelector('small').textContent=x.id+(r.fixed.includes(x.id)?'　固定':'　抽選');
+  a.querySelector('small').textContent=x.id+(r.opened&&x===r.cards[2]?'　開いた札':r.fixed.includes(x.id)?'　固定':'　抽選');
   a.querySelector('h3').textContent=x.name;a.querySelector('p').textContent=cues[x.id];
   a.querySelector('button').onclick=()=>step({keep:x.id});el('cards').append(a);
  }
- el('word').value='';el('prompt').value=promptFor(r,r.cards,cues);
+ el('word').value='';el('prompt').value=waiting?[
+  '問い：'+r.topic,r.phrase?'残す発見：'+r.phrase:'',
+  ...r.cards.slice(0,2).map(x=>x.name+'　'+cues[x.id]),
+  'この二つの視点から、誰が何をするかが目に浮かぶ初案を一つ、三文以内で書いてください。'
+ ].filter(Boolean).join('\n'):promptFor(r,r.cards,cues);
+ if(r.opened)el('prompt').value+='\n初案（引用）：'+JSON.stringify(r.draft.trim())+
+  '\n三枚目「'+r.cards[2].name+'」で初案の前提を一つだけ変えてください。初案の魅力は一つ守り、同じ人の同じ場面で、行動や感じ方がどう変わるかを描いてください。比喩を使うなら、その仕組みを体験に移してください。最後は指定の【次の種】で締めてください。';
  window.scrollTo(0,0);
 }
 el('begin').onclick=()=>step(el('first').value?{keep:el('first').value}:{});
 el('again').onclick=()=>step({again:true});
 el('carry').onclick=()=>step({phrase:el('word').value});
 el('back').onclick=()=>show(pos-1);el('forward').onclick=()=>show(pos+1);
-el('restart').onclick=()=>{rounds=[];show(-1);el('topic').value='';el('first').value='';el('prompt').value='';el('word').value='';el('topic').focus()};
+el('restart').onclick=()=>{rounds=[];el('veil').checked=false;show(-1);el('topic').value='';el('first').value='';el('prompt').value='';el('word').value='';el('topic').focus()};
 for(const [id,btn] of [['topic','begin'],['word','carry']])el(id).onkeydown=e=>{if(!e.isComposing&&e.key==='Enter')el(btn).click()};
 el('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(el('prompt').value);el('status').textContent='コピーしました。'}
