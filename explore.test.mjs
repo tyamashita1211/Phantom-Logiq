@@ -32,3 +32,23 @@ test('invalid inputs never draw',()=>{
   assert.throws(()=>explore(x,()=>{count++;return 0}));
  assert.equal(count,0);
 });
+
+import {suggestions} from './explore.mjs';
+const answer='本文は渡さない\n1. 視点\n【次の種】\n1. ずっと私の番\n2. 扉が開くたびにストライク';
+test('carry a numbered phrase without copying the answer or pinning an ID',()=>{
+ const r=explore({topic,previous,answer,choice:2},first);
+ assert.equal(r.phrase,'扉が開くたびにストライク');
+ assert.ok(!r.prompt.includes('本文は渡さない'));
+ assert.equal(r.receipt.pool.length,83);
+ assert.deepEqual(r.receipt.fixed,[]);
+ assert.throws(()=>explore({topic,previous,answer,choice:3}));
+ assert.throws(()=>explore({topic,previous,answer,choice:'02'}));
+ assert.throws(()=>explore({topic,previous,answer,choice:2,keep:'73'}));
+});
+test('extract only marked distinct candidates',()=>{
+ assert.deepEqual(suggestions('【次の種】\n1. a\n2. a\n3. b'),[]);
+ assert.deepEqual(suggestions('1. abc\n2. def'),[]);
+ assert.deepEqual(suggestions('【次の種】\n1. a\n2. a'),[]);
+ assert.deepEqual(suggestions(answer+'\n**【次の種】**\r\n① 甲\n２．乙\n3. **丙**'),['甲','乙','丙']);
+ assert.deepEqual(suggestions('【次の種】\n1. '+'x'.repeat(41)+'\n2. y'),[]);
+});

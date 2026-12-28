@@ -4,6 +4,11 @@
 <style>
 *{box-sizing:border-box}body{background:#f4f1e9;color:#201d28;margin:0;font:15px/1.65 "Yu Gothic",Meiryo,sans-serif}main{max-width:1120px;margin:auto;padding:22px 4vw 42px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:2px solid;padding-bottom:14px}h1{font:italic bold 36px Georgia;margin:0;letter-spacing:-1.9px}b,small{font:700 12px monospace;letter-spacing:.09em}h2{font-size:clamp(22px,3vw,34px);margin:22px 0 12px;line-height:1.4}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #a59fa9;border-radius:5px;background:transparent;padding:10px 14px;min-width:0}button{font-weight:700;cursor:pointer;border-color:#272231;white-space:nowrap}button:hover:not(:disabled){box-shadow:0 3px #251e37;transform:translateY(-1px)}button:disabled{opacity:.32;cursor:default}.primary{color:white;background:#5034ac;border-color:#5034ac}input,select,textarea{background:#fffdf8}input{flex:1}select{width:240px}label{font-weight:700}p{margin:8px 0 17px}.deck{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:15px 0}article{display:flex;flex-direction:column;min-width:0;background:#fffcf5;border:1px solid #272231;border-radius:8px;overflow:hidden;box-shadow:0 3px #272231}article div{padding:14px 18px 18px;display:flex;flex-direction:column;flex:1}h3{font-size:20px;line-height:1.4;margin:5px 0}article p{flex:1;font-size:14px}svg{width:100%;display:block}article button{width:100%;padding:7px}nav{margin-top:20px}nav button,header button{padding:5px 12px;font-size:13px}nav b{margin-right:auto;color:#5034ac}.actions{border-top:1px solid #aaa3a0;margin-top:20px;padding-top:16px}details{margin:14px 0}summary{cursor:pointer}textarea{width:100%;height:230px;resize:vertical}#subject{overflow-wrap:anywhere}#status{color:#5034ac;font-weight:bold}#start{margin-top:8vh}#start .deck{margin:30px 0}#start svg{border-radius:6px}#anchor{color:#5034ac;overflow-wrap:anywhere}footer{margin-top:35px;color:#69636b;font-size:12px}[hidden]{display:none!important}
 @media(max-width:750px){.row{flex-wrap:wrap;gap:8px}.row input,.row select{width:100%;flex:auto}.deck{grid-template-columns:1fr;gap:12px}article{display:grid;grid-template-columns:23% 1fr}article div{padding:12px}article svg{height:100%;max-height:260px}article p{margin:4px 0 10px}h3{font-size:18px}#start .deck{grid-template-columns:repeat(3,1fr)}h1{font-size:29px}nav{gap:6px}nav button{padding:6px}#start{margin-top:3vh}button{font-size:14px}}
+#reply{height:74px;margin:6px 0 0;font:inherit}
+#choices{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+#choices button{white-space:normal;text-align:left;overflow-wrap:anywhere;max-width:100%;color:#482e98;border-color:#8068c8;background:#f9f6ff}
+#choices button:hover{background:#ece5ff}
+#hint{font-size:13px;color:#53416b}
 </style>
 <main><header><h1>Phantom Logiq</h1><button id="restart" hidden>新しい問い</button></header>
 <div id="start"><div class="deck" id="art"></div><h2>どんな問いを、持ってきましたか。</h2>
@@ -15,7 +20,10 @@
 <div class="deck" id="cards"></div>
 <div class="row actions"><button id="copy" class="primary">AIへの依頼文をコピー</button><span>いつものAIに貼り付けて、発見を受け取る。</span></div>
 <details id="preview"><summary>依頼文を見る</summary><textarea id="prompt" readonly aria-label="依頼文"></textarea></details>
-<label for="word">AIの答えや、自分の中に残った言葉から続ける</label>
+<label for="reply">AIの回答を貼って、次に残す言葉を選ぶ</label>
+<textarea id="reply" placeholder="回答全体か、末尾の【次の種】から下を貼り付けてください。"></textarea>
+<div id="hint" role="status"></div><div id="choices"></div>
+<label for="word">自分の言葉で続ける</label>
 <div class="row"><input id="word" placeholder="例　ひとりなら、ずっと私の番"><button id="carry">この言葉で次へ　→</button></div>
 </div><div id="status" role="status"></div>
 <footer>通信なしで抽選します。AIへの自動送信はありません。履歴はこの画面を閉じるか、再読み込みすると消えます。</footer></main>
@@ -50,10 +58,27 @@ function step(choice){
   rounds.splice(pos+1,Infinity,{...state,cards});show(pos+1);
  }catch(e){el('status').textContent='問いや残す言葉を入力し、乱数が使えるブラウザーでお試しください。'}
 }
+function choices(){
+ const target=el('choices'),r=rounds[pos];
+ target.replaceChildren();
+ const items=r?.items||[];
+ el('hint').textContent=items.length?'一つ選ぶと、新しい３つの視点を引きます。':
+   el('reply').value.trim()?'候補を読み取れません。末尾に【次の種】と番号付きの２〜３行が必要です。下の欄から直接続けられます。':'';
+ for(const [i,phrase] of items.entries()){
+  const button=document.createElement('button');
+  button.textContent=(i+1)+'　'+phrase+'　→';
+  button.onclick=()=>step({phrase});target.append(button);
+ }
+}
+el('reply').oninput=()=>{
+ rounds[pos].items=suggestions(el('reply').value);
+ choices();
+};
 function show(i){
  pos=i;const r=rounds[i];
  el('start').hidden=!!r;el('session').hidden=el('restart').hidden=!r;
  el('status').textContent='';el('preview').open=false;
+ el('reply').value='';choices();
  if(!r)return;
  el('round').textContent='ROUND '+String(i+1).padStart(2,'0');
  el('subject').textContent=r.topic;el('anchor').textContent=r.phrase?'残した言葉　'+r.phrase:'';
