@@ -20,3 +20,21 @@ test('no accidental redraw from bad inputs',()=>{
   {state:'explore',selection:{fixed:[],receipt:{}}},{state:'stuck',selection:{fixed:[],typo:true}}])
     assert.throws(()=>route(req));
 });
+
+import {readFileSync} from 'node:fs';
+import {index} from './gate.mjs';
+test('only selected cues are attached and all match the guide',()=>{
+ const guide=readFileSync(new URL('./README.md',import.meta.url),'utf8');
+ const seen=new Set();
+ for(const {id} of index){
+  const fixed=[id,...index.map(c=>c.id).filter(k=>k!==id).slice(0,2)];
+  const out=route({state:'explore',selection:{fixed}},()=>assert.fail());
+  assert.deepEqual(Object.keys(out.cues).sort(),[...fixed].sort());
+  for(const c of out.cards){
+   const cue=out.cues[c.id];
+   assert.ok(cue?.trim()&&guide.includes('| '+c.id+' | '+c.name+' | '+c.summary+' | '+cue+' |'));
+   seen.add(cue);
+  }
+ }
+ assert.equal(seen.size,86);
+});
