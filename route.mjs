@@ -1,3 +1,4 @@
+import {composition} from './axes.mjs';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -18,7 +19,7 @@ export function route({state,selection},rng){
     throw Error('unknown selection option');
   if('receipt' in selection&&Object.keys(selection).length!==1)throw Error('replay separately');
   const chosen=packet('receipt' in selection?selection.receipt:select(selection,rng));
-  return {action:'try',...chosen,
+  return {action:'try',...chosen,composition:composition(chosen.cards),
     cues:Object.fromEntries(chosen.cards.map(({id})=>[id,cues[id]])),
     instruction:synthesis+(state==='stuck'
       ?'通常の推敲を済ませた元案を保存し、残った弱点に効く別案を一つ作る。利点と制約を守り、改善が明確なときだけ差し替える。'

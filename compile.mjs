@@ -1,3 +1,4 @@
+import {preferred,composition} from './axes.mjs';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -35,10 +36,9 @@ function choose(p){
  check(record(needs)&&Object.entries(needs).every(([key,n])=>axes.includes(key)&&Number.isInteger(n)&&n>=0&&n<=3));
  check(Array.isArray(candidates)&&candidates.length&&new Set(candidates).size===candidates.length&&candidates.every(id=>known(views,id)));
  if(!Object.values(needs).some(Boolean)){check(!('candidates' in p));return []}
- const score=id=>axes.reduce((n,k)=>n+views[id][k]*(needs[k]??0),0);
  const eligible=candidates.filter(id=>!p.exclude?.includes(id));
  check(eligible.length);
- return [eligible.sort((a,b)=>score(b)-score(a)||a.localeCompare(b))[0]];
+ return [preferred(eligible,needs)];
 }
 export function compile(p,rng){
  check(record(p)&&text(p.topic)&&Object.keys(p).every(k=>'topic needs candidates fixed exclude context brief document persona magic delivery receipt'.split(' ').includes(k)));
@@ -80,7 +80,7 @@ export function compile(p,rng){
  for(const [k,v] of Object.entries(delivery))lines.push(contract[k]+'　'+v);
  for(const {id,name} of selected.cards)lines.push(id+' '+name+'　'+applyContext(id,selected.receipt.context));
  lines.push(synthesis,'依頼の形式を優先し、成果物を返してください。判断を変える不足だけを明示し、未確認の事実を補わないでください。');
- return {...selected,brief,active,prompt:lines.join('\n')};
+ return {...selected,priorities:p.receipt?null:p.needs??{},composition:composition(selected.cards),brief,active,prompt:lines.join('\n')};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{console.log(JSON.stringify(compile(JSON.parse(readFileSync(0,'utf8').replace(/^\uFEFF/,''))),null,2))}

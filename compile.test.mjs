@@ -62,3 +62,23 @@ test('guide request works and all listed settings match the runtime',()=>{
   for(const [key,value] of Object.entries(table))
    assert.ok(guide.includes('|'+key+'|'+[value].flat().map(x=>x??'個別指定').join('|')+'|'));
 });
+
+test('priority tiers outrank overall strength without extra draws',()=>{
+ const needs={eval:1,prosp:2,creat:3,prod:2};
+ let calls=0;
+ const r=compile({topic,needs},()=>{calls++;return 0});
+ assert.equal(calls,2);
+ assert.deepEqual(r.receipt.fixed,['73']);
+ assert.deepEqual(r.priorities,needs);
+ assert.deepEqual(compile({topic,needs,exclude:['73']},()=>0).receipt.fixed,['68']);
+ assert.deepEqual(compile({topic,needs:{creat:3}},()=>0).receipt.fixed,['68']);
+ const replay=compile({topic,receipt:r.receipt},()=>assert.fail());
+ assert.deepEqual(replay.composition,r.composition);
+ assert.equal(replay.priorities,null);
+});
+test('composition uses original values and rounded per-axis means',()=>{
+ const out=run({fixed:['64','45','49']});
+ assert.deepEqual(out.composition.average,{eval:77,prosp:85,creat:71,prod:72});
+ assert.equal(out.composition.balanceIndex,91);
+ assert.equal(out.composition.individual[0].creat,94);
+});
