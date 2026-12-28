@@ -1,0 +1,604 @@
+{
+  "01": {
+    "eval": 45,
+    "prosp": 68,
+    "prod": 32,
+    "creat": 88,
+    "focus": "経年の味"
+  },
+  "02": {
+    "eval": 48,
+    "prosp": 74,
+    "prod": 36,
+    "creat": 86,
+    "focus": "余白"
+  },
+  "03": {
+    "eval": 66,
+    "prosp": 58,
+    "prod": 84,
+    "creat": 62,
+    "focus": "型からの自立"
+  },
+  "04": {
+    "eval": 90,
+    "prosp": 82,
+    "prod": 78,
+    "creat": 64,
+    "focus": "競争を避ける道"
+  },
+  "05": {
+    "eval": 82,
+    "prosp": 64,
+    "prod": 70,
+    "creat": 36,
+    "focus": "相互の信頼"
+  },
+  "06": {
+    "eval": 91,
+    "prosp": 50,
+    "prod": 90,
+    "creat": 28,
+    "focus": "運用の一貫性"
+  },
+  "07": {
+    "eval": 64,
+    "prosp": 66,
+    "prod": 86,
+    "creat": 54,
+    "focus": "言葉と行動の一致"
+  },
+  "08": {
+    "eval": 54,
+    "prosp": 88,
+    "prod": 44,
+    "creat": 80,
+    "focus": "転換の兆し"
+  },
+  "09": {
+    "eval": 84,
+    "prosp": 58,
+    "prod": 88,
+    "creat": 32,
+    "focus": "制御できる範囲"
+  },
+  "10": {
+    "eval": 70,
+    "prosp": 78,
+    "prod": 76,
+    "creat": 42,
+    "focus": "結果に左右されない務め"
+  },
+  "11": {
+    "eval": 84,
+    "prosp": 60,
+    "prod": 70,
+    "creat": 42,
+    "focus": "強みと外部条件の接点"
+  },
+  "12": {
+    "eval": 86,
+    "prosp": 62,
+    "prod": 72,
+    "creat": 40,
+    "focus": "顧客が他社から乗り換える理由"
+  },
+  "13": {
+    "eval": 92,
+    "prosp": 34,
+    "prod": 78,
+    "creat": 24,
+    "focus": "原因の連鎖"
+  },
+  "14": {
+    "eval": 88,
+    "prosp": 40,
+    "prod": 80,
+    "creat": 32,
+    "focus": "原因候補の偏り"
+  },
+  "15": {
+    "eval": 74,
+    "prosp": 72,
+    "prod": 68,
+    "creat": 64,
+    "focus": "体験が途切れる瞬間"
+  },
+  "16": {
+    "eval": 70,
+    "prosp": 64,
+    "prod": 58,
+    "creat": 74,
+    "focus": "本音と発言の差"
+  },
+  "17": {
+    "eval": 88,
+    "prosp": 84,
+    "prod": 54,
+    "creat": 36,
+    "focus": "外部環境の変化"
+  },
+  "18": {
+    "eval": 86,
+    "prosp": 58,
+    "prod": 82,
+    "creat": 34,
+    "focus": "少数の大きな要因"
+  },
+  "19": {
+    "eval": 82,
+    "prosp": 54,
+    "prod": 92,
+    "creat": 24,
+    "focus": "遅れを決める工程"
+  },
+  "20": {
+    "eval": 84,
+    "prosp": 86,
+    "prod": 58,
+    "creat": 66,
+    "focus": "不確実さへの対処"
+  },
+  "21": {
+    "eval": 46,
+    "prosp": 70,
+    "prod": 56,
+    "creat": 86,
+    "focus": "連想の枝"
+  },
+  "22": {
+    "eval": 60,
+    "prosp": 68,
+    "prod": 72,
+    "creat": 78,
+    "focus": "中心を支える小目標"
+  },
+  "23": {
+    "eval": 48,
+    "prosp": 62,
+    "prod": 68,
+    "creat": 88,
+    "focus": "置換や組み替え"
+  },
+  "24": {
+    "eval": 66,
+    "prosp": 60,
+    "prod": 64,
+    "creat": 84,
+    "focus": "最悪の体験を生む要因"
+  },
+  "25": {
+    "eval": 52,
+    "prosp": 78,
+    "prod": 44,
+    "creat": 90,
+    "focus": "異分野と共通する因果"
+  },
+  "26": {
+    "eval": 44,
+    "prosp": 84,
+    "prod": 52,
+    "creat": 92,
+    "focus": "一言で伝わる魅力"
+  },
+  "27": {
+    "eval": 72,
+    "prosp": 74,
+    "prod": 70,
+    "creat": 78,
+    "focus": "観点の切り替え"
+  },
+  "28": {
+    "eval": 64,
+    "prosp": 82,
+    "prod": 72,
+    "creat": 84,
+    "focus": "構想と実現の距離"
+  },
+  "29": {
+    "eval": 50,
+    "prosp": 62,
+    "prod": 78,
+    "creat": 84,
+    "focus": "他人の案への加筆"
+  },
+  "30": {
+    "eval": 78,
+    "prosp": 70,
+    "prod": 72,
+    "creat": 58,
+    "focus": "日々の使用頻度"
+  },
+  "31": {
+    "eval": 70,
+    "prosp": 62,
+    "prod": 62,
+    "creat": 62,
+    "focus": "具体的な一人の暮らし"
+  },
+  "32": {
+    "eval": 88,
+    "prosp": 76,
+    "prod": 68,
+    "creat": 60,
+    "focus": "片付けたい用事"
+  },
+  "33": {
+    "eval": 78,
+    "prosp": 78,
+    "prod": 76,
+    "creat": 64,
+    "focus": "負担と便益の対応"
+  },
+  "34": {
+    "eval": 82,
+    "prosp": 82,
+    "prod": 78,
+    "creat": 64,
+    "focus": "取引が続く条件"
+  },
+  "35": {
+    "eval": 86,
+    "prosp": 68,
+    "prod": 72,
+    "creat": 54,
+    "focus": "期待を超える瞬間"
+  },
+  "36": {
+    "eval": 94,
+    "prosp": 62,
+    "prod": 84,
+    "creat": 28,
+    "focus": "一件ごとの採算"
+  },
+  "37": {
+    "eval": 74,
+    "prosp": 76,
+    "prod": 78,
+    "creat": 68,
+    "focus": "再訪のきっかけ"
+  },
+  "38": {
+    "eval": 80,
+    "prosp": 76,
+    "prod": 84,
+    "creat": 52,
+    "focus": "使い手の到達点"
+  },
+  "39": {
+    "eval": 80,
+    "prosp": 90,
+    "prod": 62,
+    "creat": 64,
+    "focus": "参加者が増える効果"
+  },
+  "40": {
+    "eval": 80,
+    "prosp": 86,
+    "prod": 76,
+    "creat": 58,
+    "focus": "次の成果を育てる循環"
+  },
+  "41": {
+    "eval": 72,
+    "prosp": 74,
+    "prod": 86,
+    "creat": 68,
+    "focus": "短い試行での学び"
+  },
+  "42": {
+    "eval": 82,
+    "prosp": 48,
+    "prod": 90,
+    "creat": 28,
+    "focus": "工程間の受け渡し"
+  },
+  "43": {
+    "eval": 76,
+    "prosp": 72,
+    "prod": 90,
+    "creat": 68,
+    "focus": "無駄な待ち"
+  },
+  "44": {
+    "eval": 80,
+    "prosp": 80,
+    "prod": 88,
+    "creat": 58,
+    "focus": "開発と運用の往復"
+  },
+  "45": {
+    "eval": 60,
+    "prosp": 84,
+    "prod": 66,
+    "creat": 76,
+    "focus": "他者を支える関係"
+  },
+  "46": {
+    "eval": 86,
+    "prosp": 76,
+    "prod": 76,
+    "creat": 46,
+    "focus": "組織の境界"
+  },
+  "47": {
+    "eval": 82,
+    "prosp": 78,
+    "prod": 92,
+    "creat": 52,
+    "focus": "観察から行動までの速さ"
+  },
+  "48": {
+    "eval": 90,
+    "prosp": 70,
+    "prod": 92,
+    "creat": 38,
+    "focus": "許容できる停止"
+  },
+  "49": {
+    "eval": 86,
+    "prosp": 80,
+    "prod": 78,
+    "creat": 44,
+    "focus": "初期設定での保護"
+  },
+  "50": {
+    "eval": 82,
+    "prosp": 74,
+    "prod": 88,
+    "creat": 70,
+    "focus": "一部が止まった時の回復"
+  },
+  "51": {
+    "eval": 88,
+    "prosp": 84,
+    "prod": 54,
+    "creat": 90,
+    "focus": "不可欠な条件"
+  },
+  "52": {
+    "eval": 78,
+    "prosp": 90,
+    "prod": 52,
+    "creat": 92,
+    "focus": "初めて可能になること"
+  },
+  "53": {
+    "eval": 74,
+    "prosp": 82,
+    "prod": 70,
+    "creat": 86,
+    "focus": "観察で見えた不便"
+  },
+  "54": {
+    "eval": 44,
+    "prosp": 88,
+    "prod": 36,
+    "creat": 94,
+    "focus": "作者自身の違和感"
+  },
+  "55": {
+    "eval": 84,
+    "prosp": 76,
+    "prod": 80,
+    "creat": 88,
+    "focus": "同時に満たしにくい要求"
+  },
+  "56": {
+    "eval": 66,
+    "prosp": 76,
+    "prod": 84,
+    "creat": 84,
+    "focus": "手元の資源"
+  },
+  "57": {
+    "eval": 38,
+    "prosp": 94,
+    "prod": 28,
+    "creat": 92,
+    "focus": "十倍を阻む前提"
+  },
+  "58": {
+    "eval": 58,
+    "prosp": 92,
+    "prod": 56,
+    "creat": 78,
+    "focus": "ゴール直前の条件"
+  },
+  "59": {
+    "eval": 86,
+    "prosp": 72,
+    "prod": 74,
+    "creat": 60,
+    "focus": "失敗の前兆"
+  },
+  "60": {
+    "eval": 90,
+    "prosp": 68,
+    "prod": 76,
+    "creat": 72,
+    "focus": "決定的な仮説"
+  },
+  "61": {
+    "eval": 74,
+    "prosp": 90,
+    "prod": 62,
+    "creat": 84,
+    "focus": "利用を諦めた人"
+  },
+  "62": {
+    "eval": 90,
+    "prosp": 72,
+    "prod": 86,
+    "creat": 44,
+    "focus": "集中する領域"
+  },
+  "63": {
+    "eval": 90,
+    "prosp": 90,
+    "prod": 60,
+    "creat": 72,
+    "focus": "遅れて生じる反作用"
+  },
+  "64": {
+    "eval": 84,
+    "prosp": 92,
+    "prod": 72,
+    "creat": 94,
+    "focus": "触れた瞬間の遊び"
+  },
+  "65": {
+    "eval": 86,
+    "prosp": 90,
+    "prod": 70,
+    "creat": 58,
+    "focus": "成熟度と依存関係"
+  },
+  "66": {
+    "eval": 68,
+    "prosp": 92,
+    "prod": 46,
+    "creat": 78,
+    "focus": "二次的な影響"
+  },
+  "67": {
+    "eval": 60,
+    "prosp": 86,
+    "prod": 52,
+    "creat": 92,
+    "focus": "自然界の適応"
+  },
+  "68": {
+    "eval": 36,
+    "prosp": 84,
+    "prod": 28,
+    "creat": 96,
+    "focus": "場所をずらす驚き"
+  },
+  "69": {
+    "eval": 76,
+    "prosp": 94,
+    "prod": 58,
+    "creat": 66,
+    "focus": "世代を超える継続性"
+  },
+  "70": {
+    "eval": 78,
+    "prosp": 88,
+    "prod": 74,
+    "creat": 54,
+    "focus": "社会と環境への影響"
+  },
+  "71": {
+    "eval": 82,
+    "prosp": 90,
+    "prod": 78,
+    "creat": 84,
+    "focus": "視点の転換で起きる変化"
+  },
+  "72": {
+    "eval": 64,
+    "prosp": 86,
+    "prod": 48,
+    "creat": 92,
+    "focus": "遠い分野との対応"
+  },
+  "73": {
+    "eval": 84,
+    "prosp": 80,
+    "prod": 44,
+    "creat": 96,
+    "focus": "笑われる側からの反論"
+  },
+  "74": {
+    "eval": 56,
+    "prosp": 86,
+    "prod": 78,
+    "creat": 84,
+    "focus": "失敗が他の人の出番に変わる瞬間"
+  },
+  "75": {
+    "eval": 46,
+    "prosp": 94,
+    "prod": 70,
+    "creat": 92,
+    "focus": "寄り道から育つ楽しみ"
+  },
+  "76": {
+    "eval": 76,
+    "prosp": 78,
+    "prod": 82,
+    "creat": 94,
+    "focus": "強さと親しみ"
+  },
+  "77": {
+    "eval": 88,
+    "prosp": 70,
+    "prod": 90,
+    "creat": 50,
+    "focus": "自由に動ける境界"
+  },
+  "78": {
+    "eval": 92,
+    "prosp": 62,
+    "prod": 90,
+    "creat": 36,
+    "focus": "撤退後に残る余力"
+  },
+  "79": {
+    "eval": 92,
+    "prosp": 48,
+    "prod": 74,
+    "creat": 58,
+    "focus": "評判を外した実力"
+  },
+  "80": {
+    "eval": 86,
+    "prosp": 78,
+    "prod": 72,
+    "creat": 82,
+    "focus": "媒体を移すと失われる意味"
+  },
+  "81": {
+    "eval": 86,
+    "prosp": 80,
+    "prod": 52,
+    "creat": 72,
+    "focus": "対立を越える条件"
+  },
+  "82": {
+    "eval": 48,
+    "prosp": 84,
+    "prod": 42,
+    "creat": 78,
+    "focus": "介入を減らす余地"
+  },
+  "83": {
+    "eval": 88,
+    "prosp": 62,
+    "prod": 78,
+    "creat": 38,
+    "focus": "価値の受け渡し"
+  },
+  "84": {
+    "eval": 90,
+    "prosp": 76,
+    "prod": 68,
+    "creat": 34,
+    "focus": "交渉力の偏り"
+  },
+  "85": {
+    "eval": 58,
+    "prosp": 66,
+    "prod": 90,
+    "creat": 76,
+    "focus": "試作品で分かること"
+  },
+  "86": {
+    "eval": 78,
+    "prosp": 54,
+    "prod": 82,
+    "creat": 56,
+    "focus": "利点と欠点の外にある発見"
+  }
+}
