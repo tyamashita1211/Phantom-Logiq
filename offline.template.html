@@ -1,0 +1,82 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>Phantom Logiq</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f1e9;color:#201d28;margin:0;font:15px/1.65 "Yu Gothic",Meiryo,sans-serif}main{max-width:1120px;margin:auto;padding:22px 4vw 42px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:2px solid;padding-bottom:14px}h1{font:italic bold 36px Georgia;margin:0;letter-spacing:-1.9px}b,small{font:700 12px monospace;letter-spacing:.09em}h2{font-size:clamp(22px,3vw,34px);margin:22px 0 12px;line-height:1.4}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #a59fa9;border-radius:5px;background:transparent;padding:10px 14px;min-width:0}button{font-weight:700;cursor:pointer;border-color:#272231;white-space:nowrap}button:hover:not(:disabled){box-shadow:0 3px #251e37;transform:translateY(-1px)}button:disabled{opacity:.32;cursor:default}.primary{color:white;background:#5034ac;border-color:#5034ac}input,select,textarea{background:#fffdf8}input{flex:1}select{width:240px}label{font-weight:700}p{margin:8px 0 17px}.deck{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:15px 0}article{display:flex;flex-direction:column;min-width:0;background:#fffcf5;border:1px solid #272231;border-radius:8px;overflow:hidden;box-shadow:0 3px #272231}article div{padding:14px 18px 18px;display:flex;flex-direction:column;flex:1}h3{font-size:20px;line-height:1.4;margin:5px 0}article p{flex:1;font-size:14px}svg{width:100%;display:block}article button{width:100%;padding:7px}nav{margin-top:20px}nav button,header button{padding:5px 12px;font-size:13px}nav b{margin-right:auto;color:#5034ac}.actions{border-top:1px solid #aaa3a0;margin-top:20px;padding-top:16px}details{margin:14px 0}summary{cursor:pointer}textarea{width:100%;height:230px;resize:vertical}#subject{overflow-wrap:anywhere}#status{color:#5034ac;font-weight:bold}#start{margin-top:8vh}#start .deck{margin:30px 0}#start svg{border-radius:6px}#anchor{color:#5034ac;overflow-wrap:anywhere}footer{margin-top:35px;color:#69636b;font-size:12px}[hidden]{display:none!important}
+@media(max-width:750px){.row{flex-wrap:wrap;gap:8px}.row input,.row select{width:100%;flex:auto}.deck{grid-template-columns:1fr;gap:12px}article{display:grid;grid-template-columns:23% 1fr}article div{padding:12px}article svg{height:100%;max-height:260px}article p{margin:4px 0 10px}h3{font-size:18px}#start .deck{grid-template-columns:repeat(3,1fr)}h1{font-size:29px}nav{gap:6px}nav button{padding:6px}#start{margin-top:3vh}button{font-size:14px}}
+</style>
+<main><header><h1>Phantom Logiq</h1><button id="restart" hidden>新しい問い</button></header>
+<div id="start"><div class="deck" id="art"></div><h2>どんな問いを、持ってきましたか。</h2>
+<p>86の思考法から、三つの視点に出会う。気になるものを一つ残せば、そこからまた枝分かれします。</p>
+<div class="row"><input id="topic" aria-label="問い" placeholder="例　ひとりで遊ぶ楽しさを、どう伝える？"><select id="first" aria-label="最初に残す視点"><option value="">すべて無作為に引く</option></select><button id="begin" class="primary">３つ引く　→</button></div></div>
+<div id="session" hidden>
+<nav><b id="round"></b><button id="back">← 戻る</button><button id="forward">進む →</button><button id="again">全部引き直す</button></nav>
+<h2 id="subject" tabindex="-1"></h2><div id="anchor"></div>
+<div class="deck" id="cards"></div>
+<div class="row actions"><button id="copy" class="primary">AIへの依頼文をコピー</button><span>いつものAIに貼り付けて、発見を受け取る。</span></div>
+<details id="preview"><summary>依頼文を見る</summary><textarea id="prompt" readonly aria-label="依頼文"></textarea></details>
+<label for="word">AIの答えや、自分の中に残った言葉から続ける</label>
+<div class="row"><input id="word" placeholder="例　ひとりなら、ずっと私の番"><button id="carry">この言葉で次へ　→</button></div>
+</div><div id="status" role="status"></div>
+<footer>通信なしで抽選します。AIへの自動送信はありません。履歴はこの画面を閉じるか、再読み込みすると消えます。</footer></main>
+<script>
+'use strict';
+const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+function randomInt(n){
+ const v=new Uint32Array(1),limit=4294967296-4294967296%n;
+ do{crypto.getRandomValues(v)}while(v[0]>=limit);
+ return v[0]%n;
+}
+/*DATA*/
+const el=id=>document.getElementById(id),ids=index.map(x=>x.id);
+function plate(id){
+ const n=Number(id),ink=['#e9dfbd','#261a41','#ede4ce'][n%3],bg=['#5035ae','#ff7246','#182f32'][n%3];
+ let s='<svg aria-hidden="true" viewBox="0 0 300 114" style="background:'+bg+'" preserveAspectRatio="xMidYMid slice">';
+ for(let k=0;k<18;k++){
+  const a=(k-9)*(2+n%6),x=150+Math.sin(k*.31+n)*24,y=57+Math.cos(k*.24+n)*13;
+  s+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(40+n%38)+'" ry="'+(11+k*1.8)+'" transform="rotate('+a+' 150 57)" fill="none" stroke="'+ink+'" stroke-width="1.25"/>';
+ }
+ return s+'<circle cx="150" cy="57" r="6" fill="'+ink+'"/></svg>';
+}
+el('art').innerHTML=['72','75','68'].map(plate).join('');
+for(const x of index)el('first').add(new Option(x.id+'　'+x.name,x.id));
+let rounds=[],pos=-1;
+function step(choice){
+ const last=rounds[pos];
+ try{
+  const state=plan({topic:last?last.topic:el('topic').value,...choice},last?.cards.map(x=>x.id),ids);
+  const pool=ids.filter(id=>!state.fixed.includes(id)&&!state.exclude.includes(id));
+  const cards=state.fixed.concat(draw(pool,3-state.fixed.length)).map(id=>index.find(x=>x.id===id));
+  rounds.splice(pos+1,Infinity,{...state,cards});show(pos+1);
+ }catch(e){el('status').textContent='問いや残す言葉を入力し、乱数が使えるブラウザーでお試しください。'}
+}
+function show(i){
+ pos=i;const r=rounds[i];
+ el('start').hidden=!!r;el('session').hidden=el('restart').hidden=!r;
+ el('status').textContent='';el('preview').open=false;
+ if(!r)return;
+ el('round').textContent='ROUND '+String(i+1).padStart(2,'0');
+ el('subject').textContent=r.topic;el('anchor').textContent=r.phrase?'残した言葉　'+r.phrase:'';
+ el('back').disabled=i===0;el('forward').disabled=i===rounds.length-1;
+ el('cards').replaceChildren();
+ for(const x of r.cards){
+  const a=document.createElement('article');
+  a.innerHTML=plate(x.id)+'<div><small></small><h3></h3><p></p><button>この視点を残す　→</button></div>';
+  a.querySelector('small').textContent=x.id+(r.fixed.includes(x.id)?'　固定':'　抽選');
+  a.querySelector('h3').textContent=x.name;a.querySelector('p').textContent=cues[x.id];
+  a.querySelector('button').onclick=()=>step({keep:x.id});el('cards').append(a);
+ }
+ el('word').value='';el('prompt').value=promptFor(r,r.cards,cues);
+ window.scrollTo(0,0);
+}
+el('begin').onclick=()=>step(el('first').value?{keep:el('first').value}:{});
+el('again').onclick=()=>step({again:true});
+el('carry').onclick=()=>step({phrase:el('word').value});
+el('back').onclick=()=>show(pos-1);el('forward').onclick=()=>show(pos+1);
+el('restart').onclick=()=>{rounds=[];show(-1);el('topic').value='';el('first').value='';el('prompt').value='';el('word').value='';el('topic').focus()};
+for(const [id,btn] of [['topic','begin'],['word','carry']])el(id).onkeydown=e=>{if(!e.isComposing&&e.key==='Enter')el(btn).click()};
+el('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('prompt').value);el('status').textContent='コピーしました。'}
+ catch{el('preview').open=true;el('prompt').select();el('status').textContent='選択された依頼文をコピーしてください。'}
+};
+</script></html>

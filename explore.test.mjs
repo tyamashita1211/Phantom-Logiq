@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {explore} from './explore.mjs';
+import {route} from './route.mjs';
+const first=()=>0,topic='ひとりで遊ぶ魅力は？';
+const previous=route({state:'explore',selection:{fixed:['73','76','11'],context:'proposal'}}).receipt;
+test('retain each perspective and draw two new ones',()=>{
+ for(const keep of previous.fixed){
+  const calls=[];
+  const r=explore({topic,previous,keep},n=>{calls.push(n);return 0});
+  assert.deepEqual(calls,[83,82]);
+  assert.equal(r.cards[0].id,keep);
+  assert.equal(r.receipt.context,'proposal');
+  assert.ok(r.receipt.drawn.every(id=>!previous.fixed.includes(id)));
+  assert.deepEqual(route({state:'explore',selection:{receipt:r.receipt}}).cards,r.cards);
+ }
+});
+test('retain a phrase, reset fully and release old exclusions',()=>{
+ const phrase='ずっと私の番';
+ const a=explore({topic,previous,phrase},first);
+ assert.equal(a.receipt.pool.length,83);
+ assert.ok(a.prompt.includes(phrase)&&a.prompt.includes(topic));
+ const b=explore({topic,previous:a.receipt,again:true},first);
+ assert.equal(b.receipt.pool.length,86);
+ assert.ok(!b.prompt.includes(phrase));
+ const c=explore({topic,previous:a.receipt,keep:a.cards[0].id},first);
+ assert.ok(previous.fixed.every(id=>c.receipt.pool.includes(id)));
+});
+test('invalid inputs never draw',()=>{
+ let count=0;
+ for(const x of [{topic:''},{topic,previous},{topic,previous,keep:'02'},{topic,previous,phrase:' '},{topic,previous,keep:'73',again:true},{topic,phrase:'x'},{topic,previous:{...previous,drawn:['02']},again:true}])
+  assert.throws(()=>explore(x,()=>{count++;return 0}));
+ assert.equal(count,0);
+});

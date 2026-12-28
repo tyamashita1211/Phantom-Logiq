@@ -1,0 +1,112 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>Phantom Logiq</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f1e9;color:#201d28;margin:0;font:15px/1.65 "Yu Gothic",Meiryo,sans-serif}main{max-width:1120px;margin:auto;padding:22px 4vw 42px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:2px solid;padding-bottom:14px}h1{font:italic bold 36px Georgia;margin:0;letter-spacing:-1.9px}b,small{font:700 12px monospace;letter-spacing:.09em}h2{font-size:clamp(22px,3vw,34px);margin:22px 0 12px;line-height:1.4}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #a59fa9;border-radius:5px;background:transparent;padding:10px 14px;min-width:0}button{font-weight:700;cursor:pointer;border-color:#272231;white-space:nowrap}button:hover:not(:disabled){box-shadow:0 3px #251e37;transform:translateY(-1px)}button:disabled{opacity:.32;cursor:default}.primary{color:white;background:#5034ac;border-color:#5034ac}input,select,textarea{background:#fffdf8}input{flex:1}select{width:240px}label{font-weight:700}p{margin:8px 0 17px}.deck{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:15px 0}article{display:flex;flex-direction:column;min-width:0;background:#fffcf5;border:1px solid #272231;border-radius:8px;overflow:hidden;box-shadow:0 3px #272231}article div{padding:14px 18px 18px;display:flex;flex-direction:column;flex:1}h3{font-size:20px;line-height:1.4;margin:5px 0}article p{flex:1;font-size:14px}svg{width:100%;display:block}article button{width:100%;padding:7px}nav{margin-top:20px}nav button,header button{padding:5px 12px;font-size:13px}nav b{margin-right:auto;color:#5034ac}.actions{border-top:1px solid #aaa3a0;margin-top:20px;padding-top:16px}details{margin:14px 0}summary{cursor:pointer}textarea{width:100%;height:230px;resize:vertical}#subject{overflow-wrap:anywhere}#status{color:#5034ac;font-weight:bold}#start{margin-top:8vh}#start .deck{margin:30px 0}#start svg{border-radius:6px}#anchor{color:#5034ac;overflow-wrap:anywhere}footer{margin-top:35px;color:#69636b;font-size:12px}[hidden]{display:none!important}
+@media(max-width:750px){.row{flex-wrap:wrap;gap:8px}.row input,.row select{width:100%;flex:auto}.deck{grid-template-columns:1fr;gap:12px}article{display:grid;grid-template-columns:23% 1fr}article div{padding:12px}article svg{height:100%;max-height:260px}article p{margin:4px 0 10px}h3{font-size:18px}#start .deck{grid-template-columns:repeat(3,1fr)}h1{font-size:29px}nav{gap:6px}nav button{padding:6px}#start{margin-top:3vh}button{font-size:14px}}
+</style>
+<main><header><h1>Phantom Logiq</h1><button id="restart" hidden>新しい問い</button></header>
+<div id="start"><div class="deck" id="art"></div><h2>どんな問いを、持ってきましたか。</h2>
+<p>86の思考法から、三つの視点に出会う。気になるものを一つ残せば、そこからまた枝分かれします。</p>
+<div class="row"><input id="topic" aria-label="問い" placeholder="例　ひとりで遊ぶ楽しさを、どう伝える？"><select id="first" aria-label="最初に残す視点"><option value="">すべて無作為に引く</option></select><button id="begin" class="primary">３つ引く　→</button></div></div>
+<div id="session" hidden>
+<nav><b id="round"></b><button id="back">← 戻る</button><button id="forward">進む →</button><button id="again">全部引き直す</button></nav>
+<h2 id="subject" tabindex="-1"></h2><div id="anchor"></div>
+<div class="deck" id="cards"></div>
+<div class="row actions"><button id="copy" class="primary">AIへの依頼文をコピー</button><span>いつものAIに貼り付けて、発見を受け取る。</span></div>
+<details id="preview"><summary>依頼文を見る</summary><textarea id="prompt" readonly aria-label="依頼文"></textarea></details>
+<label for="word">AIの答えや、自分の中に残った言葉から続ける</label>
+<div class="row"><input id="word" placeholder="例　ひとりなら、ずっと私の番"><button id="carry">この言葉で次へ　→</button></div>
+</div><div id="status" role="status"></div>
+<footer>通信なしで抽選します。AIへの自動送信はありません。履歴はこの画面を閉じるか、再読み込みすると消えます。</footer></main>
+<script>
+'use strict';
+const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+function randomInt(n){
+ const v=new Uint32Array(1),limit=4294967296-4294967296%n;
+ do{crypto.getRandomValues(v)}while(v[0]>=limit);
+ return v[0]%n;
+}
+const {index,cues}={"index":[{"id":"01","name":"日本の詫び寂び","summary":"経年と不完全さの美"},{"id":"02","name":"間 (Ma)","summary":"空白が果たす役割"},{"id":"03","name":"守破離","summary":"型の習得と独創性"},{"id":"04","name":"孫子の兵法","summary":"争いを避ける戦略"},{"id":"05","name":"孔子・論語","summary":"信頼と関係の規範"},{"id":"06","name":"韓非子・法家","summary":"制度と行動の関係"},{"id":"07","name":"陽明学","summary":"認識と行動の一致"},{"id":"08","name":"陰陽学・易経","summary":"変化する対の関係"},{"id":"09","name":"ストア派","summary":"自分で動かせる範囲"},{"id":"10","name":"バガヴァッド・ギーター","summary":"結果への執着と責務"},{"id":"11","name":"SWOT分析","summary":"内外の条件から見た戦略"},{"id":"12","name":"3C分析","summary":"顧客と競合と自社"},{"id":"13","name":"5 Whys","summary":"問題の奥にある原因"},{"id":"14","name":"特性要因図 (Fishbone)","summary":"結果に影響する複数の要因"},{"id":"15","name":"カスタマージャーニー","summary":"利用前後を含む体験"},{"id":"16","name":"共感マップ","summary":"言葉と感情のずれ"},{"id":"17","name":"PEST分析","summary":"社会環境と事業への影響"},{"id":"18","name":"パレートの法則 (80:20)","summary":"成果が集中する場所"},{"id":"19","name":"クリティカルパス","summary":"全体の日程を左右する作業"},{"id":"20","name":"クネビン・フレームワーク","summary":"状況の複雑さに応じた判断"},{"id":"21","name":"マインドマップ","summary":"発想のつながり"},{"id":"22","name":"マンダラート","summary":"中心テーマからの展開"},{"id":"23","name":"SCAMPER法","summary":"既存案を変える着眼点"},{"id":"24","name":"逆説ブレインストーミング","summary":"失敗の視点からの逆転"},{"id":"25","name":"アナロジー思考","summary":"分野をまたぐ構造の類似"},{"id":"26","name":"ハイコンセプト","summary":"一言で届く企画の核"},{"id":"27","name":"6 Thinking Hats","summary":"複数の立場から見た課題"},{"id":"28","name":"ディズニーの創造的戦略","summary":"想像と実現性の両立"},{"id":"29","name":"ブレインライティング","summary":"文章を介した集団発想"},{"id":"30","name":"歯ブラシテスト","summary":"日常での使用頻度"},{"id":"31","name":"ペルソナ","summary":"具体的な利用者像"},{"id":"32","name":"ジョブ理論","summary":"顧客が遂げたい変化"},{"id":"33","name":"バリュープロポジション","summary":"相手が感じる価値"},{"id":"34","name":"ビジネスモデルキャンバス","summary":"事業を構成する要素"},{"id":"35","name":"狩野モデル","summary":"満足と不満の非対称性"},{"id":"36","name":"ユニットエコノミクス","summary":"顧客や取引単位の採算"},{"id":"37","name":"フックモデル","summary":"習慣が生まれる条件"},{"id":"38","name":"カスタマーサクセス","summary":"購入後に得られる成果"},{"id":"39","name":"ネットワーク効果","summary":"参加者の増加による価値"},{"id":"40","name":"フライホイール効果","summary":"成長が次の成長を支える仕組み"},{"id":"41","name":"アジャイル開発","summary":"変化に応じた反復開発"},{"id":"42","name":"ウォーターフォール","summary":"工程間の依存と順序"},{"id":"43","name":"リーン開発","summary":"資源と学びの効率"},{"id":"44","name":"DevOps","summary":"開発と運用の協働"},{"id":"45","name":"Ubuntu (ウブントゥ)","summary":"共同体と相互依存"},{"id":"46","name":"コンウェイの法則","summary":"組織と製品構造の関係"},{"id":"47","name":"OODA Loop","summary":"変化の速い状況での判断"},{"id":"48","name":"SRE (信頼性工学)","summary":"サービスの信頼性と変化"},{"id":"49","name":"Security by Design","summary":"設計段階の安全性"},{"id":"50","name":"カオスエンジニアリング","summary":"障害への耐性"},{"id":"51","name":"第一原理思考","summary":"前提を支える基本事実"},{"id":"52","name":"ゼロ・トゥ・ワン","summary":"新しい価値の創出"},{"id":"53","name":"デザイン思考","summary":"人の経験を起点とする設計"},{"id":"54","name":"アート思考 (Art Thinking)","summary":"作り手固有の問い"},{"id":"55","name":"TRIZ (発明原理)","summary":"技術的な矛盾と創意"},{"id":"56","name":"エフェクチュエーション","summary":"手元の資源から始まる事業"},{"id":"57","name":"ムーンショット思考","summary":"大胆な目標と飛躍"},{"id":"58","name":"バックキャスティング","summary":"望む未来からの逆算"},{"id":"59","name":"プレモーテム (検死)","summary":"計画に潜む失敗の兆候"},{"id":"60","name":"思考の連鎖 (CoT)","summary":"論点のつながり"},{"id":"61","name":"ブルーオーシャン戦略","summary":"未開拓の価値領域"},{"id":"62","name":"ランチェスター戦略","summary":"限られた戦力の集中"},{"id":"63","name":"システム思考","summary":"相互作用と時間差"},{"id":"64","name":"MIY Strategic Logic (任天堂公理)","summary":"遊びの設計と技術の活用"},{"id":"65","name":"ワードリー・マップ","summary":"価値を支える要素の進化"},{"id":"66","name":"フューチャーズホイール","summary":"未来への波及"},{"id":"67","name":"バイオミミクリー","summary":"生物に学ぶ設計"},{"id":"68","name":"デペイズマン","summary":"異質な文脈が生む意外性"},{"id":"69","name":"100年のマラソン","summary":"世代をまたぐ持続性"},{"id":"70","name":"トリプルボトムライン","summary":"社会・環境・経済の均衡"},{"id":"71","name":"VV Perspective","summary":"判断を束ねる視座"},{"id":"72","name":"AA Aperture","summary":"問いから広がる連想"},{"id":"73","name":"天地返し","summary":"立場の逆転と笑い"},{"id":"74","name":"野球拳モデル / よよいのよい","summary":"周囲も楽しめる参加体験"},{"id":"75","name":"創発的快楽主義","summary":"寄り道から生まれる価値"},{"id":"76","name":"Harder Wilder Deeper Catchier","summary":"強い表現と記憶への残り方"},{"id":"77","name":"だるまさんがころんだモデル","summary":"自由と停止の境界"},{"id":"78","name":"損切り的現実主義","summary":"撤退判断と資源の再配分"},{"id":"79","name":"銭湯モデル","summary":"肩書に左右されない評価"},{"id":"80","name":"翻訳損失","summary":"伝達時に抜け落ちる意味"},{"id":"81","name":"弁証法","summary":"対立を通じた発展"},{"id":"82","name":"老子・道徳経","summary":"過剰な介入を控える発想"},{"id":"83","name":"バリューチェーン分析","summary":"事業活動の価値の連なり"},{"id":"84","name":"5 Forces分析","summary":"業界の競争構造"},{"id":"85","name":"プロトタイピング思考","summary":"試作から得られる発見"},{"id":"86","name":"PMI法","summary":"利点・難点・関心点"}],"cues":{"10":"結果が読めなくても果たすべき役割を定める。","11":"自分の強みが外部のどの変化で生きるか？","12":"顧客が競合と比べてこちらを選ぶ理由を挙げる。","13":"原因を一段掘り、対策すれば再発が減るか確かめる。","14":"同じ現象を招く別々の原因を枝分かれさせる。","15":"利用の前後をたどり、離脱する瞬間を探す。","16":"本人の発言と行動が食い違う場面に注目する。","17":"制度や景気、社会、技術の変化で崩れる前提は何か？","18":"成果の大半を生む少数の要因を実績から探す。","19":"一日遅れると全体も一日遅れる工程を特定する。","20":"手順が通用するか、小さく試して学ぶ必要があるか？","21":"中心の言葉から枝を伸ばし、遠い枝同士を結ぶ。","22":"中心の目標を囲む八つのマスに必要な要素を置く。","23":"何かを取り除くか、順序を逆にして試す。","24":"わざと失敗させる方法を考え、その原因を取り除く。","25":"別の分野で同じ困りごとを解いた仕組みを移す。","26":"聞いた人に体験が浮かぶ一文にする。","27":"事実、感情、懸念などを一度に一つずつ扱う。","28":"夢を広げ、形にする人と批評する人の役を切り替える。","29":"誰かの発言に引っ張られる前に各自で案を書く。","30":"明日も自然に手が伸びる理由は何か？","31":"実際に使う一人の生活から選択を考える。","32":"これを使い終えた人は、何ができるようになりたいか？","33":"相手の負担をどの機能がどう減らすか？","34":"利用者への約束を支える費用と収入は釣り合うか？","35":"欠けると困るものと、あると驚くものを分ける。","36":"顧客一人を獲得し、支え続けても利益が残るか？","37":"前回の利用が次回の使いやすさにどうつながるか？","38":"購入後に本人が成功を実感する瞬間を設計する。","39":"一人増えると、先にいた人に何が増えるか？","40":"一度の成果が次の成果を生みやすくする循環を作る。","41":"早く使ってもらい、次に変える点を決める。","42":"次工程へ渡す前に合意すべき条件を定める。","43":"最も安く仮説の誤りに気づく試し方は何か？","44":"運用中の異変を作り手が次の修正に生かすには？","45":"誰かを支える行為が自分にも力を与える場を作る。","46":"部門の境目が利用者の手間になっていないか？","47":"状況を見直して、次の小さな一手を変える。","48":"どれだけの不調まで許せるかを利用者の目線で決める。","49":"最初から持たせずに済む権限や情報は何か？","50":"隔離した試験環境で一部を止め、復旧を確認する。","51":"慣例を外しても変わらない事実から組み立てる。","52":"今まで選択肢がなかった人に何を可能にするか？","53":"使う人の様子を観察し、仮の形で反応を確かめる。","54":"作り手自身が放っておけない問いを作品にする。","55":"一方を良くすると他方が悪くなる条件を分けて扱う。","56":"今ある道具と仲間で、失っても困らない範囲から始める。","57":"十倍の成果を狙うと今のどんな前提を外す必要があるか？","58":"望む結末の直前に何が成立している必要があるか？","59":"失敗したと仮定し、今から見つけられる前兆を探す。","60":"結論を左右する仮定を一つ選び、根拠を確かめる。","61":"業界の定番を一つ省き、利用を諦めていた人を招く。","62":"限られた力を、違いが届く狭い範囲に集める。","63":"今の対策が時間を置いて問題を強める経路はあるか？","64":"競合が磨いている性能から離れ、触れた瞬間に違いが伝わる遊びを一つ選ぶ。その体験に仕組みと資源を集中する。","65":"利用者の目的から必要な部品をたどり、既製品で足りる場所を探す。","66":"最初の変化に周囲が反応した後、さらに何が変わるか？","67":"生き物が同じ働きを実現する仕組みを借りる。","68":"見慣れたものを場違いな場所に移す。置き場所が変わると、それは何を意味し始めるか？","69":"世代が交代しても蓄積できる優位は何か？","70":"人、環境、採算への影響を別々に確かめる。","71":"見方を変え、誰にどんな変化が起きれば成功かを一つ決める。そこに効かない要素を外す。","72":"元の問いを保ったまま、遠い分野で似た関係を探す。その対応から元の案に使える新しい選択肢を持ち帰る。","73":"笑われた側の言い分で、笑った側の常識を問い返す。聞き手が一瞬そちらに納得してしまう反論を作る。","74":"参加者が外した瞬間を観客の出番に変える。本人が恥をかかず、もう一度輪に入れる流れを作る。","75":"つい寄り道したくなる余白を残す。そのときの発見が、後から別の楽しみや作品に育つようにする。","76":"技を磨いた結果、作り手の荒々しい癖まで消えていないか？ 意味の深さと、一度で覚える強さを両立させる。","77":"普段は自由に動けるようにする。問題が起きる境目で該当する操作だけを止め、直せばすぐ続けられるようにする。","78":"過去の投入分を取り返そうとして、さらに何を失うか？ 学びを残し、空いた時間を次に振り向ける。","79":"作者名や評判を伏せて、同じ条件でもう一度試す。なお残る実力と、評価が変わった理由を見分ける。","80":"別の相手や媒体に移すと、意味、納得感、感情の何が抜け落ちるか？ 補う部分と、あえて余白にする部分を選ぶ。","81":"対立する両方の主張が生きる新しい条件を作る。","82":"介入を一つやめると自然に動き出すものは何か？","83":"どの工程で相手にとっての価値が増えるか？","84":"競合以外に、代替品や取引相手が利益をどう変えるか？","85":"一番不確かな点だけを触れる形にして試す。","86":"良い点と悪い点のほか、まだ判断できない面白さを拾う。","01":"使い込むほど魅力になる傷や変化はどれか？","02":"何も起きない時間をどこに置けば次が際立つか？","03":"手本から残す型と、自分で変える箇所を分ける。","04":"正面から競わずに目的を果たせる場所を探す。","05":"互いの信頼を保つため、どんな振る舞いを習慣にするか？","06":"担当者が替わっても同じ判断になる規則を作る。","07":"分かったことを今日の行動一つに移す。","08":"今の追い風が逆風に変わる兆しを探す。","09":"自分が変えられる部分に手を打つ。"}};
+function draw(pool,count,rng=randomInt){
+  check(Number.isInteger(count)&&count>=0&&count<=pool.length,'candidate shortage');
+  const rest=[...pool], picked=[];
+  while(picked.length<count){
+    const n=rng(rest.length);
+    check(Number.isInteger(n)&&n>=0&&n<rest.length,'invalid draw');
+    picked.push(rest.splice(n,1)[0]);
+  }
+  return picked;
+}
+function plan(input,previous,ids){
+ const {topic,keep,phrase,again=false}=input;
+ const has=k=>Object.hasOwn(input,k);
+ if(typeof topic!=='string'||!topic.trim()||typeof again!=='boolean'||
+    Object.keys(input).some(k=>!['topic','keep','phrase','again','previous'].includes(k))||
+    Number(has('keep'))+Number(has('phrase'))+Number(again)>1||
+    (previous?!again&&!has('keep')&&!has('phrase'):again||has('phrase'))||
+    (has('keep')&&!(previous||ids).includes(keep))||
+    (has('phrase')&&(typeof phrase!=='string'||!phrase.trim())))throw Error('Invalid exploration');
+ return {topic:topic.trim(),phrase:phrase?.trim()||'',fixed:keep?[keep]:[],
+   exclude:previous&&!again?previous.filter(id=>id!==keep):[]};
+}
+function promptFor(state,cards,cues){
+ const {topic,phrase,fixed}=state;
+ return ['Phantom Logiq でこの問いを探索してください。','問い：'+topic,
+   phrase?'残す発見：'+phrase:fixed.length?'残す視点：'+cards[0].name:'',
+   ...cards.map((c,i)=>(i+1)+'．'+c.name+'　'+cues[c.id]),
+   '最初に今回出会った三つの視点を名前で示してください。異質な視点がぶつかるところから、見方が変わる発見と、それを体験できる具体案を返してください。残したものを起点に、前と違う可能性を探してください。無理に全てを使う必要はありません。',
+   '最後に、次へ持っていける短い言葉を一つ添えてください。'].filter(Boolean).join('\n');
+}
+const el=id=>document.getElementById(id),ids=index.map(x=>x.id);
+function plate(id){
+ const n=Number(id),ink=['#e9dfbd','#261a41','#ede4ce'][n%3],bg=['#5035ae','#ff7246','#182f32'][n%3];
+ let s='<svg aria-hidden="true" viewBox="0 0 300 114" style="background:'+bg+'" preserveAspectRatio="xMidYMid slice">';
+ for(let k=0;k<18;k++){
+  const a=(k-9)*(2+n%6),x=150+Math.sin(k*.31+n)*24,y=57+Math.cos(k*.24+n)*13;
+  s+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(40+n%38)+'" ry="'+(11+k*1.8)+'" transform="rotate('+a+' 150 57)" fill="none" stroke="'+ink+'" stroke-width="1.25"/>';
+ }
+ return s+'<circle cx="150" cy="57" r="6" fill="'+ink+'"/></svg>';
+}
+el('art').innerHTML=['72','75','68'].map(plate).join('');
+for(const x of index)el('first').add(new Option(x.id+'　'+x.name,x.id));
+let rounds=[],pos=-1;
+function step(choice){
+ const last=rounds[pos];
+ try{
+  const state=plan({topic:last?last.topic:el('topic').value,...choice},last?.cards.map(x=>x.id),ids);
+  const pool=ids.filter(id=>!state.fixed.includes(id)&&!state.exclude.includes(id));
+  const cards=state.fixed.concat(draw(pool,3-state.fixed.length)).map(id=>index.find(x=>x.id===id));
+  rounds.splice(pos+1,Infinity,{...state,cards});show(pos+1);
+ }catch(e){el('status').textContent='問いや残す言葉を入力し、乱数が使えるブラウザーでお試しください。'}
+}
+function show(i){
+ pos=i;const r=rounds[i];
+ el('start').hidden=!!r;el('session').hidden=el('restart').hidden=!r;
+ el('status').textContent='';el('preview').open=false;
+ if(!r)return;
+ el('round').textContent='ROUND '+String(i+1).padStart(2,'0');
+ el('subject').textContent=r.topic;el('anchor').textContent=r.phrase?'残した言葉　'+r.phrase:'';
+ el('back').disabled=i===0;el('forward').disabled=i===rounds.length-1;
+ el('cards').replaceChildren();
+ for(const x of r.cards){
+  const a=document.createElement('article');
+  a.innerHTML=plate(x.id)+'<div><small></small><h3></h3><p></p><button>この視点を残す　→</button></div>';
+  a.querySelector('small').textContent=x.id+(r.fixed.includes(x.id)?'　固定':'　抽選');
+  a.querySelector('h3').textContent=x.name;a.querySelector('p').textContent=cues[x.id];
+  a.querySelector('button').onclick=()=>step({keep:x.id});el('cards').append(a);
+ }
+ el('word').value='';el('prompt').value=promptFor(r,r.cards,cues);
+ window.scrollTo(0,0);
+}
+el('begin').onclick=()=>step(el('first').value?{keep:el('first').value}:{});
+el('again').onclick=()=>step({again:true});
+el('carry').onclick=()=>step({phrase:el('word').value});
+el('back').onclick=()=>show(pos-1);el('forward').onclick=()=>show(pos+1);
+el('restart').onclick=()=>{rounds=[];show(-1);el('topic').value='';el('first').value='';el('prompt').value='';el('word').value='';el('topic').focus()};
+for(const [id,btn] of [['topic','begin'],['word','carry']])el(id).onkeydown=e=>{if(!e.isComposing&&e.key==='Enter')el(btn).click()};
+el('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('prompt').value);el('status').textContent='コピーしました。'}
+ catch{el('preview').open=true;el('prompt').select();el('status').textContent='選択された依頼文をコピーしてください。'}
+};
+</script></html>
