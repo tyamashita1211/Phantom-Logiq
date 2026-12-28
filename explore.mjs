@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 
-// Also embedded in the offline tool. A phrase is never silently mapped to a framework.
+// A phrase is never silently mapped to a framework.
 export function plan(input,previous,ids){
  const {topic,keep,phrase,again=false}=input;
  const has=k=>Object.hasOwn(input,k);
